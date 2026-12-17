@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.13.0](https://github.com/muradmadi/sadr/compare/v0.12.0...v0.13.0) (2026-12-17)
+
+
+### Features
+
+* give every project a Diátaxis handbook, checked by the gate ([#50](https://github.com/muradmadi/sadr/issues/50)) ([87b75ab](https://github.com/muradmadi/sadr/commit/87b75abb9d0929fde4b4ecd186c00b25e66a2c43))
+* run CI once per pull request, and let heavy checks run locally ([#51](https://github.com/muradmadi/sadr/issues/51)) ([75b1dbc](https://github.com/muradmadi/sadr/commit/75b1dbcc02530833fe99e9edd305fef36b0dec26))
+
+
+### Bug Fixes
+
+* install mise from its CDN, so CI survives GitHub's release outages ([#49](https://github.com/muradmadi/sadr/issues/49)) ([3ff4452](https://github.com/muradmadi/sadr/commit/3ff4452e1707527e65dbe27912ffb3e31dd76363))
+* install oxlint's type-aware linter for Vite apps on TypeScript 7 ([#46](https://github.com/muradmadi/sadr/issues/46)) ([fc6fd4d](https://github.com/muradmadi/sadr/commit/fc6fd4d6d8e59143816fef416f705439888d9e50))
+* push new repos on main, even when cargo made master ([#48](https://github.com/muradmadi/sadr/issues/48)) ([7db976f](https://github.com/muradmadi/sadr/commit/7db976f3e124d95aaab44fd8dbcb13fd4ac4458b))
+
 ## [0.12.0](https://github.com/muradmadi/sadr/compare/v0.11.0...v0.12.0) (2026-10-24)
 
 
