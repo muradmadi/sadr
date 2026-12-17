@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.14.0](https://github.com/muradmadi/sadr/compare/v0.13.0...v0.14.0) (2026-12-17)
+
+
+### ⚠ BREAKING CHANGES
+
+* set up repos for forge cycles, merged with a merge commit ([#54](https://github.com/muradmadi/sadr/issues/54))
+
+### Features
+
+* set up repos for forge cycles, merged with a merge commit ([#54](https://github.com/muradmadi/sadr/issues/54)) ([4176cae](https://github.com/muradmadi/sadr/commit/4176caef122acaf4609061e9cbfcac228fa1beb1))
+
+
+### Bug Fixes
+
+* say when GitHub won't enforce the ruleset, and guard main locally ([#52](https://github.com/muradmadi/sadr/issues/52)) ([048076f](https://github.com/muradmadi/sadr/commit/048076f4ebf8aa8ba76ce47e756d6bb3cb1ddc7f))
+
 ## [0.13.0](https://github.com/muradmadi/sadr/compare/v0.12.0...v0.13.0) (2026-12-17)
 
 
