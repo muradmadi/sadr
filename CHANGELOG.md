@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.14.0 (2026-12-17)
+
+### Breaking Changes
+
+- Projects are set up for forge cycles: one pull request per cycle, landed with a merge commit that keeps its phase commits, agents allowed to merge and to approve the release PR (`just approve-release`), and an AGENTS.md rewritten to match; the PR title check is gone
+- Releases come from knope change notes instead of release-please: every pull request adds a note in `.changeset/`, `check` fails without one, and knope keeps a release PR open with the next version and changelog
+
+### Fixes
+
+- On a GitHub plan that can't enforce rulesets on a private repo, `sadr init` finishes and warns instead of failing at its last step, and every project gets a pre-push hook that refuses pushes to `main`
+
 ## 0.13.0 (2026-12-17)
 
 
