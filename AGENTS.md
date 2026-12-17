@@ -88,6 +88,8 @@ Renovate's pull requests from merging themselves.
 - Changes reach `main` only through a pull request whose `check` passes; a ruleset enforces it.
   One branch per change, kept to one commit. Branches needn't be up to date with `main`; use
   "Update branch" when a PR should be re-tested against it first.
+- Merge only once the required checks pass (`gh pr checks --watch`), even where GitHub doesn't
+  enforce them; the pre-push hook refuses pushes to `main`.
 - PRs are squash-merged, so the PR title becomes the commit on `main`. Titles are Conventional
   Commits, `type: description`, with the description in the imperative and starting lowercase.
   `feat` releases a minor version, `fix` and `perf` a patch, and `!` after the type a major;

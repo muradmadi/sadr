@@ -36,6 +36,11 @@ The `main` ruleset requires:
 
 The branch needn't be up to date with `main`.
 
+GitHub enforces rulesets on a private repo only on a paid plan. On a free one, `sadr init` warns
+that it couldn't create the ruleset, and nothing on GitHub stops a merge: merge only once the
+checks pass. The pre-push hook in `.githooks/pre-push` refuses pushes to `main` on every clone
+either way.
+
 ## Checks run on your machine
 
 A check too slow or heavy for every pull request on GitHub runs on a developer's machine and

@@ -61,6 +61,15 @@ const RULESET: &str = r#"{
 }
 "#;
 
+/// What GitHub answers when the account's plan can't enforce rulesets on a private repo: "Upgrade
+/// to GitHub Pro or make this repository public to enable this feature."
+const PLAN_REFUSAL: &str = "make this repository public";
+
+const PLAN_WARNING: &str = "Warning: GitHub didn't create the main ruleset, as this plan can't \
+    enforce rulesets on a private repo. Nothing on GitHub stops a merge without passing checks; \
+    the pre-push hook refuses pushes to main, and AGENTS.md says to merge only once the checks \
+    pass.";
+
 /// The account gh is logged in as, used when `--owner` isn't given.
 pub fn logged_in_user() -> Result<String> {
     let out = Command::new("gh")
@@ -241,7 +250,8 @@ pub fn steps(repo: &Repo) -> Vec<Step> {
             "--input",
             "-",
         ])
-        .with_stdin(RULESET.to_owned()),
+        .with_stdin(RULESET.to_owned())
+        .tolerating(PLAN_REFUSAL, PLAN_WARNING),
     );
     steps
 }
@@ -304,6 +314,20 @@ mod tests {
             .unwrap();
         assert!(commit < create);
         assert!(lines.last().unwrap().contains("/rulesets"));
+    }
+
+    #[test]
+    fn the_ruleset_tolerates_a_plan_that_cant_enforce_it() {
+        let steps = steps(&repo(false, ""));
+        let ruleset = steps.last().unwrap();
+        assert!(ruleset.to_string().contains("/rulesets"));
+        assert_eq!(ruleset.tolerance(), Some(PLAN_REFUSAL));
+        // Every other step fails as it always did.
+        assert!(
+            steps[..steps.len() - 1]
+                .iter()
+                .all(|s| s.tolerance().is_none())
+        );
     }
 
     #[test]
