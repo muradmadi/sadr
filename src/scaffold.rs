@@ -645,6 +645,7 @@ mod tests {
             handbook_notes(&plan),
             [
                 "Note: handbook/README.md doesn't list explanation/how-we-work.md, which sadr adds; add a link to it there.",
+                "Note: handbook/README.md doesn't list how-to/add-a-local-check.md, which sadr adds; add a link to it there.",
                 "Note: handbook/README.md doesn't list reference/ci.md, which sadr adds; add a link to it there.",
             ]
         );

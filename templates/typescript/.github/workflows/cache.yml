@@ -1,0 +1,32 @@
+# Fills the cache each pull request's `check` starts from. A pull request can restore a cache saved
+# on main, but not one another pull request saved, and `check` doesn't run on main. So this runs
+# there whenever what the cache holds changes: the tools, in mise.toml and the action that installs
+# them. Without it each pull request would download every tool again.
+name: cache
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - mise.toml
+      - .github/actions/setup-mise/action.yml
+      - .github/workflows/cache.yml
+  workflow_dispatch:
+
+concurrency:
+  group: cache
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  cache:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # zizmor suggests `$/...`; `./...` is the form GitHub documents and actionlint knows.
+      - uses: ./.github/actions/setup-mise # zizmor: ignore[self-repository]

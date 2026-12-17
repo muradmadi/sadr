@@ -73,6 +73,16 @@ The docs, for people and agents alike, are in `handbook/`, in the four kinds of
 map; `just docs`, part of the gate, fails on a page that isn't, and on any broken link. The
 handbook every project gets starts as `templates/base/handbook/`, and sadr's own copy matches it.
 
+## CI
+
+`check` runs the gate on GitHub for every pull request; a merge to `main` runs nothing. Checks too
+heavy for that run on a developer's machine and post a status the ruleset requires (sadr has none
+yet): [Add a check that runs on your machine](handbook/how-to/add-a-local-check.md). Post a status
+only with `just post-status`, as the last line of the check's recipe, never by hand or for a check
+that didn't pass. [CI](handbook/reference/ci.md) lists what runs where. sadr keeps its end-to-end
+tests in `check`: they take about two minutes, and as a required local check they would stop
+Renovate's pull requests from merging themselves.
+
 ## Git and GitHub
 
 - Changes reach `main` only through a pull request whose `check` passes; a ruleset enforces it.

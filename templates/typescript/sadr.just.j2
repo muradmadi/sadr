@@ -62,8 +62,9 @@ build:
 {%- endif %}
 {%- endfor %}
 
-# The handbook: every page in one of Diátaxis's four folders and on the map in handbook/README.md,
-# and every link and #anchor in it and in AGENTS.md working, checked offline
+# Every page in one of Diátaxis's four folders and on the map in handbook/README.md, and every
+# link and #anchor in it and in AGENTS.md working, checked offline.
+# Check the handbook
 docs:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -81,7 +82,43 @@ docs:
     done < <(find handbook -name '*.md' ! -path handbook/README.md | sort)
     lychee --offline --no-progress --include-fragments handbook AGENTS.md
     exit "$failed"
+{% raw %}
+# The last line of a check's recipe, for a check run on this machine
+# (handbook/how-to/add-a-local-check.md). It posts only from a clean tree at the pull request's
+# head, so the status is for exactly what was checked; anywhere else it says why and posts nothing.
+# Post <name> as passed on this branch's pull request
+post-status name description="passed on a developer's machine":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    name={{ quote(name) }}
+    skip() { echo "$name: not posting a status; $1"; exit 0; }
+    [ -z "$(git status --porcelain)" ] || skip "the tree has uncommitted changes"
+    head=$(git rev-parse HEAD)
+    pr_head=$(gh pr view --json headRefOid,state --jq 'select(.state == "OPEN") | .headRefOid' 2>/dev/null) \
+        || skip "this branch has no pull request"
+    [ -n "$pr_head" ] || skip "this branch's pull request isn't open"
+    [ "$head" = "$pr_head" ] || skip "HEAD isn't the pull request's head; push first"
+    gh api --silent -X POST "repos/{owner}/{repo}/statuses/$head" \
+        -f state=success -f context="$name" -f description={{ quote(description) }}
+    echo "$name: posted on $head"
 
+# For a check that `just post-status` posts; a name starting with `release-` is required only on
+# the release PR (handbook/how-to/add-a-local-check.md).
+# Make the main ruleset require <name> before a pull request merges
+require-check name:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    id=$(gh api "repos/{owner}/{repo}/rulesets" --jq '.[] | select(.name == "main") | .id')
+    NAME={{ quote(name) }} gh api "repos/{owner}/{repo}/rulesets/$id" --jq '{rules: [.rules[]
+        | if .type == "required_status_checks"
+            and all(.parameters.required_status_checks[]; .context != env.NAME)
+          then .parameters.required_status_checks += [{context: env.NAME}]
+          else . end]}' \
+        | gh api --silent -X PUT "repos/{owner}/{repo}/rulesets/$id" --input -
+    gh api "repos/{owner}/{repo}/rulesets/$id" \
+        --jq '"The main ruleset requires: " + ([.rules[] | select(.type == "required_status_checks")
+        | .parameters.required_status_checks[].context] | join(", "))'
+{% endraw %}
 # Spelling, workflow mistakes and security problems, the commit hook, and secrets in any commit.
 # zizmor also runs its online audits when GH_TOKEN is set, as it is in CI.
 audit:

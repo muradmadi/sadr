@@ -1,0 +1,39 @@
+# Fills the caches each pull request's `check` starts from. A pull request can restore a cache
+# saved on main, but not one another pull request saved, and `check` doesn't run on main. So this
+# runs there whenever what the caches hold changes: the tools (mise.toml and the action that
+# installs them) or the dependencies (Cargo.lock). Without it each pull request would download
+# every tool and build every dependency again.
+name: cache
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - mise.toml
+      - Cargo.lock
+      - .github/actions/setup-mise/action.yml
+      - .github/workflows/cache.yml
+  workflow_dispatch:
+
+concurrency:
+  group: cache
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  cache:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # zizmor suggests `$/...`; `./...` is the form GitHub documents and actionlint knows.
+      - uses: ./.github/actions/setup-mise # zizmor: ignore[self-repository]
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          shared-key: gate
+      # What the gate builds: clippy's checks and the tests.
+      - run: cargo clippy --locked --all-targets && cargo test --locked --no-run
