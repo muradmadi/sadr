@@ -346,6 +346,25 @@ pub fn config_notes(root: &Path, vars: &Vars) -> Vec<String> {
     notes
 }
 
+/// The handbook pages sadr adds that a map of the project's own doesn't list yet. `just docs`
+/// fails on a page missing from the map, and the map is the project's, so sadr says what to add.
+pub fn handbook_notes(plan: &Plan) -> Vec<String> {
+    let map = Path::new("handbook/README.md");
+    if !plan.keep.iter().any(|kept| kept == map) {
+        return Vec::new();
+    }
+    plan.add
+        .keys()
+        .filter_map(|path| path.strip_prefix("handbook").ok())
+        .map(|page| {
+            format!(
+                "Note: handbook/README.md doesn't list {}, which sadr adds; add a link to it there.",
+                page.display()
+            )
+        })
+        .collect()
+}
+
 /// Tools that read their config from any of several file names, keyed by the one sadr writes.
 /// The tool reads only one of them, so a project with another keeps it and gets none of sadr's.
 const CONFIG_NAMES: [(&str, &[&str]); 3] = [
@@ -609,6 +628,30 @@ mod tests {
         // Identical already, so nothing to do.
         assert!(!plan.add.contains_key(Path::new("justfile")));
         assert!(plan.add.contains_key(Path::new(".github/workflows/ci.yml")));
+    }
+
+    #[test]
+    fn says_to_map_the_pages_it_adds_to_a_handbook_of_the_projects_own() {
+        let tmp = TempDir::new().unwrap();
+        // A handbook of the project's own, with one of sadr's starter pages already there.
+        let handbook = tmp.path().join("handbook");
+        fs::create_dir_all(handbook.join("tutorials")).unwrap();
+        fs::write(handbook.join("README.md"), "# Our handbook\n").unwrap();
+        fs::write(handbook.join("tutorials/first-change.md"), "# Ours\n").unwrap();
+
+        let plan = plan(tmp.path(), rendered()).unwrap();
+        assert!(plan.keep.contains(&PathBuf::from("handbook/README.md")));
+        assert_eq!(
+            handbook_notes(&plan),
+            [
+                "Note: handbook/README.md doesn't list explanation/how-we-work.md, which sadr adds; add a link to it there.",
+                "Note: handbook/README.md doesn't list reference/ci.md, which sadr adds; add a link to it there.",
+            ]
+        );
+
+        // sadr's own map lists its pages already.
+        let fresh = TempDir::new().unwrap();
+        assert!(handbook_notes(&super::plan(fresh.path(), rendered()).unwrap()).is_empty());
     }
 
     #[test]

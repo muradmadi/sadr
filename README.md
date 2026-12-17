@@ -4,7 +4,9 @@ Sets up the tooling around a project, then creates and configures its GitHub rep
 every time: mise and just with a `just check` gate that also audits the workflows (actionlint,
 zizmor) and scans for secrets (gitleaks, in the gate and the commit hook), CI, squash-only PRs
 behind a `main` ruleset, a Conventional Commit title check, release-please and monthly Renovate
-updates, and an AGENTS.md with those rules for coding agents. It never touches the project's code:
+updates, an AGENTS.md with those rules for coding agents, and a handbook for the project's docs in
+[Diátaxis](https://diataxis.fr)'s four kinds, which the gate keeps on its map and free of broken
+links. It never touches the project's code:
 create the project with its own tool first, then run `sadr init` in it. It sets up Rust projects
 and TypeScript ones so far: Astro sites, React apps built with Vite, Hono servers and plain
 packages, alone or together in a monorepo. A Claude Code plugin in this repo drives the same CLI.
@@ -87,7 +89,9 @@ Expo and other frameworks, React without Vite, yarn, an Astro site on TypeScript
 
 It adds the files the project lacks, appends missing lines to `.gitignore` and `.gitattributes`,
 adds its house rules to an AGENTS.md the project already has, and lists the files it left alone
-because the project has its own, an ESLint or Prettier config under any name included.
+because the project has its own, an ESLint or Prettier config under any name included. When it
+adds a page to a handbook whose map (`handbook/README.md`) is the project's own, it says to add
+the page to the map, as `just docs` fails on a page missing from it.
 
 The gate itself lives in two files sadr owns: `sadr.just` with the `just check` recipes, and for
 TypeScript `sadr.eslint.mjs` with the lint rules. The project's `justfile` and `eslint.config.mjs`

@@ -59,10 +59,19 @@ templates/rust/    the Rust layer; a file here replaces a base file at the same 
 templates/typescript/  the TypeScript layer, rendered per kind, with npm's mise.toml;
                    typescript-pnpm/ and typescript-bun/ replace that
 tests/init.rs      runs the binary, including the checks that it reproduces this repo
+handbook/          the docs, in Diátaxis's four kinds; templates/base/handbook/ is every project's start
 .claude/           settings.json: Claude Code may run `just` unprompted and can't read `.env` files
 .claude-plugin/    marketplace.json: this repo is a Claude Code marketplace with one plugin
 plugin/            the sadr plugin: plugin.json and skills/sadr/SKILL.md, which drives the CLI
 ```
+
+## The handbook
+
+The docs, for people and agents alike, are in `handbook/`, in the four kinds of
+[Diátaxis](https://diataxis.fr): tutorials, how-to guides, reference and explanation. Its
+[map](handbook/README.md) says which kind a page is. A new page goes in its kind's folder and on the
+map; `just docs`, part of the gate, fails on a page that isn't, and on any broken link. The
+handbook every project gets starts as `templates/base/handbook/`, and sadr's own copy matches it.
 
 ## Git and GitHub
 
