@@ -29,7 +29,8 @@ const LABELS: &[(&str, &str, &str)] = &[
     ("dependencies", "0366d6", "Dependency updates (Renovate)"),
 ];
 
-/// Protects the default branch: changes arrive only as a squash-merged PR whose `check` job passed.
+/// Protects the default branch: changes arrive only as a PR whose `check` job passed, landed with a
+/// merge commit so a forge cycle's phase commits stay in the history.
 /// Every language's CI must name its gate job `check`. The branch needn't be up to date with `main`:
 /// release-please opens a PR after every merge, so requiring that would leave every other PR behind
 /// each time. Personal repos can't use a merge queue; the release PR's `check` runs on `main` as it
@@ -43,9 +44,8 @@ const RULESET: &str = r#"{
   "rules": [
     {"type": "deletion"},
     {"type": "non_fast_forward"},
-    {"type": "required_linear_history"},
     {"type": "pull_request", "parameters": {
-      "allowed_merge_methods": ["squash"],
+      "allowed_merge_methods": ["merge"],
       "dismiss_stale_reviews_on_push": false,
       "require_code_owner_review": false,
       "require_last_push_approval": false,
@@ -173,15 +173,15 @@ pub fn steps(repo: &Repo) -> Vec<Step> {
         "PATCH",
         &api,
         "-F",
-        "allow_squash_merge=true",
+        "allow_merge_commit=true",
         "-F",
-        "allow_merge_commit=false",
+        "allow_squash_merge=false",
         "-F",
         "allow_rebase_merge=false",
         "-f",
-        "squash_merge_commit_title=PR_TITLE",
+        "merge_commit_title=PR_TITLE",
         "-f",
-        "squash_merge_commit_message=BLANK",
+        "merge_commit_message=PR_BODY",
         "-F",
         "delete_branch_on_merge=true",
         "-F",
@@ -314,6 +314,32 @@ mod tests {
             .unwrap();
         assert!(commit < create);
         assert!(lines.last().unwrap().contains("/rulesets"));
+    }
+
+    #[test]
+    fn merges_with_a_merge_commit_titled_by_the_pr() {
+        let lines = lines(&repo(false, ""));
+        let settings = lines
+            .iter()
+            .find(|l| l.contains("allow_merge_commit"))
+            .unwrap();
+        for field in [
+            "allow_merge_commit=true",
+            "allow_squash_merge=false",
+            "allow_rebase_merge=false",
+            "merge_commit_title=PR_TITLE",
+            "merge_commit_message=PR_BODY",
+        ] {
+            assert!(settings.contains(field), "{field} missing from {settings}");
+        }
+        let ruleset: serde_json::Value = serde_json::from_str(RULESET).unwrap();
+        let rules = ruleset["rules"].as_array().unwrap();
+        let pull_request = rules.iter().find(|r| r["type"] == "pull_request").unwrap();
+        assert_eq!(
+            pull_request["parameters"]["allowed_merge_methods"],
+            serde_json::json!(["merge"])
+        );
+        assert!(!rules.iter().any(|r| r["type"] == "required_linear_history"));
     }
 
     #[test]
