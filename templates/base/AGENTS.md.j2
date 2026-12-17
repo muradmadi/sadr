@@ -46,7 +46,9 @@ These are the rules for everyone who works here, people and agents alike. The
   sees it, and fill in the pull request template with the gate's real output under Verification.
 - Agents may merge a pull request once its required checks pass, and approve the release PR's
   workflows, which GitHub holds, with `just approve-release`.
-- release-please owns `CHANGELOG.md` and the version, and Renovate owns dependency and tool
-  updates; don't edit those by hand.
+- Every pull request adds a change note in `.changeset/`, which `check` requires:
+  [Write a change note](handbook/how-to/write-a-change-note.md). knope makes each release from
+  them and owns `CHANGELOG.md` and the version; Renovate owns dependency and tool updates. Don't
+  edit those by hand.
 - Labels: `feature`, `bug`, `docs`, `ci`, `dependencies`.
 - Never commit `.env` files, databases or backups; the pre-commit hook and gitleaks refuse secrets.

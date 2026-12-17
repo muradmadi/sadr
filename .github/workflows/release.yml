@@ -1,47 +1,119 @@
-# After each merge to main, release-please keeps one PR open that bumps the project's version
-# and adds the feat and fix titles since the last release to CHANGELOG.md. Merging it tags the
-# commit and publishes a GitHub Release.
+# Releases from knope change notes. Each pull request adds a note in .changeset/ saying what it
+# changes for someone using the project and whether that's a major, minor or patch change. On each
+# push to main this does two things, in order:
 #
-# It works with the job token (the repo lets Actions open PRs). GitHub holds the workflows on a PR
-# the job token opened until someone approves them, so on the release PR click "Approve workflows
-# to run" once; its `check` then runs and the ruleset lets it merge.
+# - release: if the commit pushed carries a version that has no tag yet, which is what merging the
+#   release PR does, it tags that commit, publishes a GitHub Release with the version's notes from
+#   CHANGELOG.md, and starts publish.yml. On any other commit `knope release` does nothing.
+# - release-pr: keeps one release PR open on the `release` branch, in which knope bumps the version,
+#   moves the notes into CHANGELOG.md and deletes them; with no notes left on main, it closes it.
+#
+# It works with the workflow's own token (the repo lets Actions open PRs). GitHub holds the
+# workflows on a PR that token opened until someone approves them: `just approve-release`.
 #
 # A project that ships something with each release (binaries, an image, a deploy) does it in
-# .github/workflows/publish.yml, started below on the new tag. GitHub starts no workflow from a
-# release or tag the job token made, so publish.yml can't simply listen for them.
+# .github/workflows/publish.yml. GitHub starts no workflow from a tag the workflow's own token
+# pushed, so publish.yml can't simply listen for tags; this starts it. If the release job failed,
+# re-run it from its run's page, so it tags the same commit.
 name: release
 
 on:
   push:
     branches: [main]
 
-concurrency:
-  group: release
-  cancel-in-progress: false
-
 permissions: {}
 
 jobs:
-  release-please:
+  release:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
-      contents: write # the release commit, tag and GitHub Release
-      pull-requests: write # the release PR
-      issues: write # labels on the release PR
+      contents: write # the tag and the GitHub Release
       actions: write # gh workflow run publish.yml
     steps:
-      - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
-        id: release
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          config-file: release-please-config.json
-          manifest-file: .release-please-manifest.json
-
-      - name: Start publish.yml on the new tag
-        if: steps.release.outputs.release_created
+          fetch-depth: 0
+          persist-credentials: false
+      # zizmor suggests `$/...`; `./...` is the form GitHub documents and actionlint knows.
+      - uses: ./.github/actions/setup-mise # zizmor: ignore[self-repository]
+      - name: Tag, publish the GitHub Release, start publish.yml
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.release.outputs.tag_name }}
+          REPO: ${{ github.repository }}
         run: |
-          if gh workflow view publish.yml --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
-            gh workflow run publish.yml --repo "$GITHUB_REPOSITORY" --ref "$TAG"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          knope release
+          tag=$(git tag --points-at HEAD --list 'v*' | head -n 1)
+          if [ -z "$tag" ]; then
+            echo "This commit isn't a new version; nothing to release"
+            exit 0
+          fi
+          # A re-run finishes what an earlier attempt started: the tag, then the release.
+          if gh release view "$tag" > /dev/null 2>&1; then
+            echo "$tag is released already"
+            exit 0
+          fi
+          version=${tag#v}
+          if ! git ls-remote --exit-code --tags origin "refs/tags/$tag" > /dev/null; then
+            git push "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" "$tag"
+          fi
+          awk -v v="$version" '
+            index($0, "## " v " ") == 1 || index($0, "## [" v "]") == 1 { on = 1; next }
+            /^## / { on = 0 }
+            on' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          gh release create "$tag" --title "$tag" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag
+          if gh workflow view publish.yml --repo "$REPO" > /dev/null 2>&1; then
+            gh workflow run publish.yml --repo "$REPO" --ref "$tag"
+          fi
+
+  release-pr:
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Each run builds from main as it is, so a newer one makes an older one's work moot.
+    concurrency:
+      group: release-pr
+      cancel-in-progress: true
+    permissions:
+      contents: write # the release branch
+      pull-requests: write # the release PR
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      # zizmor suggests `$/...`; `./...` is the form GitHub documents and actionlint knows.
+      - uses: ./.github/actions/setup-mise # zizmor: ignore[self-repository]
+      - name: Open, update or close the release PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          state=$(gh pr view release --json state --jq .state 2>/dev/null || true)
+          shopt -s nullglob
+          notes=(.changeset/*.md)
+          if [ ${#notes[@]} -eq 0 ]; then
+            echo "No change notes since the last release"
+            if [ "$state" = OPEN ]; then
+              gh pr close release --delete-branch --comment "Nothing left to release: main has no change notes."
+            fi
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C release
+          knope prepare-release
+          version=$(git log -1 --format=%s | sed 's/^Release v//')
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" release
+          body=$(awk -v v="$version" '
+            index($0, "## " v " ") == 1 || index($0, "## [" v "]") == 1 { on = 1; next }
+            /^## / { on = 0 }
+            on' CHANGELOG.md)
+          if [ "$state" = OPEN ]; then
+            gh pr edit release --title "Release v$version" --body "$body"
+          else
+            gh pr create --base main --head release --title "Release v$version" --body "$body"
           fi

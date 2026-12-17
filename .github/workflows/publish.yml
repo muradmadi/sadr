@@ -1,7 +1,7 @@
 # Builds sadr for each platform, attests each archive's provenance, and attaches the archives to
 # the release, where `mise use -g github:muradmadi/sadr` finds them. Anyone can check a download
 # with `gh attestation verify <archive> --repo muradmadi/sadr`. release.yml starts this on the tag
-# release-please just made; to redo a release by hand: gh workflow run publish.yml --ref v1.2.3
+# release.yml just pushed; to redo a release by hand: gh workflow run publish.yml --ref v1.2.3
 name: publish
 
 on:

@@ -7,13 +7,25 @@ can merge.
 
 | Workflow | Runs on | What it does |
 | --- | --- | --- |
-| `.github/workflows/ci.yml` | Every pull request | The `check` job: `just ci`. It also passes the `release-` checks on every pull request but the release PR |
+| `.github/workflows/ci.yml` | Every pull request | The `check` job: a change note required, then `just ci`. It also passes the `release-` checks on every pull request but the release PR |
 | `.github/workflows/cache.yml` | A push to `main` that changes what the caches hold, as its `paths` list | Fills the caches pull requests start from |
-| `.github/workflows/release.yml` | Every push to `main` | release-please: keeps the release PR open, then tags and publishes the release |
+| `.github/workflows/release.yml` | Every push to `main` | knope: releases a new version once its release PR merges, and keeps the release PR up to date |
 
 A merge to `main` runs no gate: the pull request passed it already. Two pull requests that pass
 alone can still clash once both are merged; the release PR's `check` runs on `main` as it is by
 then, so a clash is caught before it's released.
+
+## Releases
+
+On every push to `main`, `release.yml` does two things in order. If the commit carries a version
+with no tag yet, as merging the release PR does, it tags that commit, publishes a GitHub Release
+with the version's notes from `CHANGELOG.md`, and starts `publish.yml` if the project has one; on
+any other commit it releases nothing. Then it runs `knope prepare-release` on the `release` branch,
+from `main` as it is: that bumps the version from the change notes, moves them into `CHANGELOG.md`
+and deletes them, and the workflow opens or updates the release PR, or closes it once `main` has
+no notes left. GitHub holds the release PR's workflows until someone approves them, as the
+workflow's own token opened it; `just approve-release` does. If a release failed, re-run its job
+from the run's page: it tags the same commit and finishes what it started.
 
 ## Caches
 
@@ -27,7 +39,9 @@ a new pull request needn't download every tool or build every dependency again.
 
 The `main` ruleset requires:
 
-- the `check` job to pass;
+- the `check` job to pass, which needs the pull request to add a change note in `.changeset/`
+  ([Write a change note](../how-to/write-a-change-note.md)), unless it's the release PR or
+  Renovate's;
 - each check added with `just require-check` to have posted a passing status, listed here:
   - none yet;
 - a merge commit, titled with the pull request's title, so a cycle's commits stay on `main`;

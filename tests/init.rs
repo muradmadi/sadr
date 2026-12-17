@@ -110,18 +110,18 @@ fn adds_the_tooling_and_leaves_the_code_alone() {
         ".github/workflows/ci.yml",
         ".github/workflows/release.yml",
         ".gitignore",
-        ".release-please-manifest.json",
         "AGENTS.md",
         "Cargo.toml",
         "README.md",
         "handbook/README.md",
         "handbook/explanation/how-we-work.md",
         "handbook/how-to/add-a-local-check.md",
+        "handbook/how-to/write-a-change-note.md",
         "handbook/reference/ci.md",
         "handbook/tutorials/first-change.md",
         "justfile",
+        "knope.toml",
         "mise.toml",
-        "release-please-config.json",
         "sadr.just",
         "src/main.rs",
     ];
@@ -132,9 +132,9 @@ fn adds_the_tooling_and_leaves_the_code_alone() {
     );
     assert_eq!(fs::read_to_string(root.join("src/main.rs")).unwrap(), MAIN);
     assert!(
-        fs::read_to_string(root.join(".release-please-manifest.json"))
+        fs::read_to_string(root.join("knope.toml"))
             .unwrap()
-            .contains("\"0.1.0\"")
+            .contains("versioned_files = [\"Cargo.toml\", \"Cargo.lock\"]")
     );
 
     use std::os::unix::fs::PermissionsExt;
@@ -222,20 +222,20 @@ fn adds_the_tooling_to_an_astro_project_and_leaves_its_code_alone() {
         ".gitignore",
         ".prettierignore",
         ".prettierrc.json",
-        ".release-please-manifest.json",
         "AGENTS.md",
         "README.md",
         "eslint.config.mjs",
         "handbook/README.md",
         "handbook/explanation/how-we-work.md",
         "handbook/how-to/add-a-local-check.md",
+        "handbook/how-to/write-a-change-note.md",
         "handbook/reference/ci.md",
         "handbook/tutorials/first-change.md",
         "justfile",
+        "knope.toml",
         "mise.toml",
         "package-lock.json",
         "package.json",
-        "release-please-config.json",
         "sadr.eslint.mjs",
         "sadr.just",
         "src/pages/index.astro",
@@ -253,9 +253,9 @@ fn adds_the_tooling_to_an_astro_project_and_leaves_its_code_alone() {
         ignore.ends_with("# Added by sadr\n*.tsbuildinfo\n.env\n.env.*\n!.env.example\n*.db\n")
     );
     assert!(
-        fs::read_to_string(root.join("release-please-config.json"))
+        fs::read_to_string(root.join("knope.toml"))
             .unwrap()
-            .contains("\"release-type\": \"node\"")
+            .contains("versioned_files = [\"package.json\"]")
     );
     assert!(
         fs::read_to_string(root.join("sadr.just"))

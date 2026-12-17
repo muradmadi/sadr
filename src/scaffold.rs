@@ -309,11 +309,22 @@ fn owns(root: &Path, (path, importer, import): &(&str, &str, &str)) -> bool {
     }
 }
 
-/// What to add to the project's own configs for sadr's gate to cover it: sadr's oxlint rules
+/// What to add to the project's own files for sadr's gate and releases to cover it: a version in
+/// package.json for knope, sadr's oxlint rules
 /// to an .oxlintrc.json that doesn't extend them, as create-vite's doesn't, and to a
 /// .prettierrc.json sadr wrote for the packages there were, a style for a package added since.
 pub fn config_notes(root: &Path, vars: &Vars) -> Vec<String> {
     let mut notes = Vec::new();
+    // knope bumps package.json's version on each release and refuses one without it.
+    let manifest = fs::read_to_string(root.join("package.json"))
+        .ok()
+        .and_then(|text| serde_json::from_str::<serde_json::Value>(&text).ok());
+    if manifest.is_some_and(|json| json.get("version").is_none()) {
+        notes.push(
+            r#"Note: package.json has no "version", which knope needs to release; add "version": "0.0.0" to it."#
+                .to_owned(),
+        );
+    }
     let oxlintrc = fs::read_to_string(root.join(OXLINT_CONFIG));
     if vars.typescript == TsMajor::Seven
         && oxlintrc.is_ok_and(|text| !text.contains("./sadr.oxlintrc.json"))
@@ -601,11 +612,10 @@ mod tests {
                 .keys()
                 .all(|p| p.extension().is_none_or(|e| e != "j2"))
         );
-        assert!(files[Path::new(".release-please-manifest.json")].contains("\".\": \"0.1.0\""));
-        assert!(
-            files[Path::new("release-please-config.json")]
-                .contains("\"package-name\": \"demo-cli\"")
-        );
+        let knope = &files[Path::new("knope.toml")];
+        assert!(knope.contains("versioned_files = [\"Cargo.toml\", \"Cargo.lock\"]"));
+        // Releases come from change notes alone, so forge's phase commits are never read.
+        assert!(knope.contains("ignore_conventional_commits = true"));
     }
 
     #[test]
@@ -646,6 +656,7 @@ mod tests {
             [
                 "Note: handbook/README.md doesn't list explanation/how-we-work.md, which sadr adds; add a link to it there.",
                 "Note: handbook/README.md doesn't list how-to/add-a-local-check.md, which sadr adds; add a link to it there.",
+                "Note: handbook/README.md doesn't list how-to/write-a-change-note.md, which sadr adds; add a link to it there.",
                 "Note: handbook/README.md doesn't list reference/ci.md, which sadr adds; add a link to it there.",
             ]
         );
@@ -802,6 +813,20 @@ mod tests {
         // A gate of the project's own keeps its own Prettier ignores too.
         assert!(plan.append.is_empty());
         assert!(plan.keep.contains(&PathBuf::from(".prettierignore")));
+    }
+
+    #[test]
+    fn says_knope_needs_a_version_in_package_json() {
+        let tmp = TempDir::new().unwrap();
+        let note = r#"Note: package.json has no "version", which knope needs to release; add "version": "0.0.0" to it."#;
+        fs::write(tmp.path().join("package.json"), r#"{"name": "site"}"#).unwrap();
+        assert!(config_notes(tmp.path(), &vars("")).contains(&note.to_owned()));
+        fs::write(
+            tmp.path().join("package.json"),
+            r#"{"name": "site", "version": "0.0.0"}"#,
+        )
+        .unwrap();
+        assert!(!config_notes(tmp.path(), &vars("")).contains(&note.to_owned()));
     }
 
     #[test]

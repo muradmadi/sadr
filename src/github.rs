@@ -32,7 +32,7 @@ const LABELS: &[(&str, &str, &str)] = &[
 /// Protects the default branch: changes arrive only as a PR whose `check` job passed, landed with a
 /// merge commit so a forge cycle's phase commits stay in the history.
 /// Every language's CI must name its gate job `check`. The branch needn't be up to date with `main`:
-/// release-please opens a PR after every merge, so requiring that would leave every other PR behind
+/// the release PR is updated after every merge, so requiring that would leave every other PR behind
 /// each time. Personal repos can't use a merge queue; the release PR's `check` runs on `main` as it
 /// is by then, so what slips through is caught before a release. `just require-check` adds the
 /// checks a project runs on a developer's machine.
@@ -193,7 +193,7 @@ pub fn steps(repo: &Repo) -> Vec<Step> {
         "-F",
         "has_projects=false",
     ]));
-    // release-please opens its release PR with the job token, which needs this.
+    // release.yml opens the release PR with the job token, which needs this.
     steps.push(Step::new([
         "gh",
         "api",

@@ -36,6 +36,14 @@ commit stays on `main`, under a merge commit titled with the pull request's titl
 changed for someone using the project. `git log --first-parent` reads as one line per change;
 the full log shows how each was made.
 
+## Releases from change notes
+
+Each pull request adds a change note saying what it changes for someone using the project, and
+whether that's a major, minor or patch change. knope makes each release from the notes since the
+last one. The notes, not the commit messages, decide the version, so forge's phase commits can say
+what happened in the cycle while the notes say what changed for the user. Requiring a note on
+every pull request keeps releases from falling behind the work.
+
 ## Agents merge too
 
 Agents work here as contributors do, and may merge a pull request once its required checks pass.

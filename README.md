@@ -5,10 +5,11 @@ every time: mise and just with a `just check` gate that also audits the workflow
 zizmor) and scans for secrets (gitleaks, in the gate and the commit hook), CI that runs the gate
 once per PR and lets heavier checks run on a developer's machine and report back, one PR per
 [forge](https://github.com/scottfeltham/forge-skill) cycle landed with a merge commit behind a
-`main` ruleset, release-please and monthly Renovate updates, an AGENTS.md with those rules for coding agents, and a handbook for the project's docs in
-[Diátaxis](https://diataxis.fr)'s four kinds, which the gate keeps on its map and free of broken
-links. It never touches the project's code:
-create the project with its own tool first, then run `sadr init` in it. It sets up Rust projects
+`main` ruleset, releases made by [knope](https://knope.tech) from a change note every PR adds,
+monthly Renovate updates, an AGENTS.md with those rules for coding agents, and a handbook for the
+project's docs in [Diátaxis](https://diataxis.fr)'s four kinds, which the gate keeps on its map and
+free of broken links. It never touches the project's code: create the project with its own tool
+first, then run `sadr init` in it. It sets up Rust projects
 and TypeScript ones so far: Astro sites, React apps built with Vite, Hono servers and plain
 packages, alone or together in a monorepo. A Claude Code plugin in this repo drives the same CLI.
 
@@ -47,9 +48,10 @@ account to Interactive on the [Mend developer portal](https://developer.mend.io)
 
 ### Release PRs
 
-release-please opens its release PR with the workflow's own token, and GitHub holds the workflows
-on such a PR until someone clicks "Approve workflows to run" on it. Click it once per release PR;
-its `check` then runs and the PR can merge.
+Every PR adds a change note in `.changeset/` (`check` fails without one), and after each merge
+knope keeps a release PR open with the next version and changelog. The workflow's own token opens
+it, so GitHub holds its workflows until they're approved: `just approve-release` does that, from a
+person or an agent. Merging it tags the version and publishes the GitHub Release.
 
 ## Use
 

@@ -29,6 +29,8 @@ missing from this list, and a broken link or `#anchor`.
 
 - [Add a check that runs on your machine](how-to/add-a-local-check.md): a check too heavy for
   GitHub, which pull requests still have to pass.
+- [Write a change note](how-to/write-a-change-note.md): what every pull request adds, so the next
+  release says what it changed.
 
 ## Reference
 
