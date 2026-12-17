@@ -2,7 +2,8 @@
 
 sadr is a Rust CLI that adds the tooling around a project and sets up its GitHub repo in the house
 style `~/Projects/tide` established, for work in forge cycles: mise + just, `just ci` as the gate,
-one PR per cycle landed with a merge commit behind a `main` ruleset, release-please, monthly
+one PR per cycle landed with a merge commit behind a `main` ruleset, knope releases from change
+notes, monthly
 grouped Renovate updates, PR and issue templates, git hooks, and a Diátaxis handbook. The project itself comes from its own tool
 first (`cargo new`, `npm create astro`, `bun create vite`); `sadr init` then works out the
 language from its manifest. This repo is set up exactly the way sadr sets up others.
@@ -101,14 +102,17 @@ plugin/            the sadr plugin: plugin.json and skills/sadr/SKILL.md, which 
   under Verification.
 - Agents may merge a pull request once its required checks pass, and approve the release PR's
   workflows, which GitHub holds, with `just approve-release`.
-- release-please owns `CHANGELOG.md` and the version, and Renovate owns dependency and tool
-  updates; don't edit those by hand.
+- Every pull request adds a change note in `.changeset/`, which `check` requires:
+  [Write a change note](handbook/how-to/write-a-change-note.md). knope makes each release from
+  them and owns `CHANGELOG.md` and the version; Renovate owns dependency and tool updates. Don't
+  edit those by hand.
 - Labels: `feature`, `bug`, `docs`, `ci`, `dependencies`.
 
 ## Releases
 
-release-please makes each release from the merged titles. `release.yml` then starts
-`publish.yml` on the new tag, which builds `x86_64-unknown-linux-gnu` and `aarch64-apple-darwin`,
+knope makes each release from the change notes in `.changeset/`. `release.yml` keeps the release
+PR open; merging it tags the version, publishes the GitHub Release and starts `publish.yml` on the
+tag, which builds `x86_64-unknown-linux-gnu` and `aarch64-apple-darwin`,
 attests each `sadr-<target>.tar.gz` (`actions/attest`; attestations need a public repo or
 Enterprise Cloud) and attaches them, the files `mise use -g github:muradmadi/sadr` installs.
 The `publish.yml` hook in `release.yml` is shared with every generated project; only sadr has a

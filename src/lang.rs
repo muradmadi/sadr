@@ -71,9 +71,9 @@ pub struct Member {
 #[derive(Debug)]
 pub struct Project {
     pub lang: Lang,
-    /// The package name, which release-please uses.
+    /// The package name from the manifest.
     pub package: String,
-    /// The current version, where release-please starts counting from.
+    /// The current version from the manifest.
     pub version: String,
     /// The package manager, for a TypeScript project.
     pub pm: Option<Pm>,

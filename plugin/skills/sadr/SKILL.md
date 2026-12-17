@@ -1,12 +1,12 @@
 ---
 name: sadr
-description: Set up a project's tooling and GitHub repo with the sadr CLI, after creating the project with its own tool (cargo new for Rust; create-astro, create-vite, create-hono or bun init for TypeScript). Use when the user wants to start, scaffold, create, bootstrap or set up a new project, app, tool or repo, wants the house tooling (mise, just, CI, release-please, the main ruleset) added to a project that has none yet, or asks for sadr by name.
+description: Set up a project's tooling and GitHub repo with the sadr CLI, after creating the project with its own tool (cargo new for Rust; create-astro, create-vite, create-hono or bun init for TypeScript). Use when the user wants to start, scaffold, create, bootstrap or set up a new project, app, tool or repo, wants the house tooling (mise, just, CI, knope releases, the main ruleset) added to a project that has none yet, or asks for sadr by name.
 ---
 
 # sadr
 
 sadr adds the tooling around a project: mise and just with a `just check` gate, CI,
-release-please, Renovate, PR and issue templates, git hooks, AGENTS.md, a Diátaxis handbook in
+knope releases, Renovate, PR and issue templates, git hooks, AGENTS.md, a Diátaxis handbook in
 `handbook/` and Claude Code settings, for work in forge cycles. Then it creates the GitHub repo
 with merge commits, the label set and a `main` ruleset. It never touches the project's code and never prompts; every choice is a flag. The project
 comes first, from its own tool. Your job is to collect the choices, create the project, show
@@ -102,8 +102,9 @@ of the new AGENTS.md. Offer to add `@AGENTS.md` as its first line, and add it on
 Say where the project is and link the repo. Then the two things to know:
 
 - Changes reach `main` only through a PR whose `check` passes.
-- After the first release-worthy merge, release-please opens a release PR. GitHub holds its
-  workflows until someone clicks "Approve workflows to run" on it; after that it can merge.
+- Every PR adds a change note in `.changeset/`; after a merge, knope opens a release PR. GitHub
+  holds its workflows until they're approved; `just approve-release` approves them, and it can
+  merge once `check` passes.
 
 ## Later: a new package
 

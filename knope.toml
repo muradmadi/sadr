@@ -1,0 +1,36 @@
+# knope makes each release from the change notes in .changeset/, one per pull request
+# (handbook/how-to/write-a-change-note.md). release.yml runs `prepare-release` after each merge to
+# main and `knope release` once the release PR merges.
+
+[package]
+versioned_files = ["Cargo.toml", "Cargo.lock"]
+changelog = "CHANGELOG.md"
+
+# Releases come from change notes alone; forge's phase commits aren't read as release notes.
+[changes]
+ignore_conventional_commits = true
+
+# Writes a change note, asking for its kind and summary; writing one by hand works as well.
+[[workflows]]
+name = "document-change"
+
+[[workflows.steps]]
+type = "CreateChangeFile"
+
+# Bumps the version, moves the notes into CHANGELOG.md and commits that.
+[[workflows]]
+name = "prepare-release"
+
+[[workflows.steps]]
+type = "PrepareRelease"
+
+[[workflows.steps]]
+type = "Command"
+command = "git commit --message \"Release v$version\""
+
+# Tags the release commit with its version.
+[[workflows]]
+name = "release"
+
+[[workflows.steps]]
+type = "Release"

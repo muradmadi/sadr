@@ -128,8 +128,7 @@ approve-release:
     # Only the runs for the release PR's current head; held runs for commits it has since replaced
     # stay held.
     head=$(gh pr list --state open --json headRefName,headRefOid \
-        --jq '.[] | select(.headRefName == "release" or (.headRefName | startswith("release-please--")))
-        | .headRefOid' | head -n 1)
+        --jq '.[] | select(.headRefName == "release") | .headRefOid')
     if [ -z "$head" ]; then
         echo "No release PR is open"
         exit 0

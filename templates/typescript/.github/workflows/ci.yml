@@ -27,6 +27,26 @@ jobs:
           # gitleaks scans every commit, so it needs the whole history.
           fetch-depth: 0
           persist-credentials: false
+      # Every pull request adds a change note in .changeset/, which knope turns into the next
+      # release (handbook/how-to/write-a-change-note.md). The release PR and Renovate's needn't.
+      - name: Require a change note
+        if: ${{ github.event_name == 'pull_request' }}
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: |
+          case "$HEAD_REF" in
+            release | renovate/*)
+              echo "$HEAD_REF needs no change note"
+              exit 0
+              ;;
+          esac
+          added=$(git diff --name-only --diff-filter=A "origin/$BASE_REF...HEAD" -- '.changeset/*.md')
+          if [ -z "$added" ]; then
+            echo "::error::Add a change note in .changeset/: what this changes for someone using the project, and whether it's a major, minor or patch change (handbook/how-to/write-a-change-note.md)."
+            exit 1
+          fi
+          echo "$added"
       # Installs node, just and the audit tools pinned in mise.toml.
       # zizmor suggests `$/...`; `./...` is the form GitHub documents and actionlint knows.
       - uses: ./.github/actions/setup-mise # zizmor: ignore[self-repository]
@@ -49,7 +69,7 @@ jobs:
             | select(startswith("release-"))')
           for check in $checks; do
             case "$HEAD_REF" in
-              release-please--*)
+              release)
                 have=$(CHECK="$check" gh api "repos/$REPO/commits/$HEAD_SHA/statuses?per_page=100" \
                   --jq '[.[] | select(.context == env.CHECK)] | length')
                 if [ "$have" != 0 ]; then

@@ -10,3 +10,5 @@ shellcheck = "0.11.0"
 gitleaks = "8.30.1"
 # `just docs`: the handbook's links, checked offline.
 lychee = "0.24.2"
+# Releases from the change notes in .changeset/ (knope.toml); its tags start with knope/v.
+"github:knope-dev/knope" = { version = "0.24.0", version_prefix = "knope/v" }
