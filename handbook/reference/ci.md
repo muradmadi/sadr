@@ -9,7 +9,6 @@ can merge.
 | --- | --- | --- |
 | `.github/workflows/ci.yml` | Every pull request | The `check` job: `just ci`. It also passes the `release-` checks on every pull request but the release PR |
 | `.github/workflows/cache.yml` | A push to `main` that changes what the caches hold, as its `paths` list | Fills the caches pull requests start from |
-| `.github/workflows/title.yml` | A pull request opened, edited or pushed to | The `title` job: refuses a title that isn't a Conventional Commit |
 | `.github/workflows/release.yml` | Every push to `main` | release-please: keeps the release PR open, then tags and publishes the release |
 
 A merge to `main` runs no gate: the pull request passed it already. Two pull requests that pass
@@ -31,7 +30,7 @@ The `main` ruleset requires:
 - the `check` job to pass;
 - each check added with `just require-check` to have posted a passing status, listed here:
   - none yet;
-- a squash merge, so the pull request's title becomes the commit on `main`;
+- a merge commit, titled with the pull request's title, so a cycle's commits stay on `main`;
 - every review thread resolved.
 
 The branch needn't be up to date with `main`.

@@ -1,9 +1,9 @@
 # sadr
 
 sadr is a Rust CLI that adds the tooling around a project and sets up its GitHub repo in the house
-style `~/Projects/tide` established: mise + just, `just ci` as the gate, squash-only PRs behind a
-`main` ruleset, a Conventional Commit title check, release-please, monthly grouped Renovate
-updates, PR and issue templates, and a pre-commit guard. The project itself comes from its own tool
+style `~/Projects/tide` established, for work in forge cycles: mise + just, `just ci` as the gate,
+one PR per cycle landed with a merge commit behind a `main` ruleset, release-please, monthly
+grouped Renovate updates, PR and issue templates, git hooks, and a Diátaxis handbook. The project itself comes from its own tool
 first (`cargo new`, `npm create astro`, `bun create vite`); `sadr init` then works out the
 language from its manifest. This repo is set up exactly the way sadr sets up others.
 
@@ -67,38 +67,43 @@ plugin/            the sadr plugin: plugin.json and skills/sadr/SKILL.md, which 
 
 ## The handbook
 
-The docs, for people and agents alike, are in `handbook/`, in the four kinds of
-[Diátaxis](https://diataxis.fr): tutorials, how-to guides, reference and explanation. Its
-[map](handbook/README.md) says which kind a page is. A new page goes in its kind's folder and on the
-map; `just docs`, part of the gate, fails on a page that isn't, and on any broken link. The
-handbook every project gets starts as `templates/base/handbook/`, and sadr's own copy matches it.
+- Docs go in `handbook/`, in the four kinds of [Diátaxis](https://diataxis.fr): tutorials, how-to
+  guides, reference and explanation. Pick the kind first; a page that does two jobs is two pages.
+- A new page goes in its kind's folder and on the [map](handbook/README.md). `just docs`, part of
+  the gate, fails on a page that isn't, and on any broken link.
+- The handbook every project gets starts as `templates/base/handbook/`, and sadr's own copy matches
+  it.
 
 ## CI
 
-`check` runs the gate on GitHub for every pull request; a merge to `main` runs nothing. Checks too
-heavy for that run on a developer's machine and post a status the ruleset requires (sadr has none
-yet): [Add a check that runs on your machine](handbook/how-to/add-a-local-check.md). Post a status
-only with `just post-status`, as the last line of the check's recipe, never by hand or for a check
-that didn't pass. [CI](handbook/reference/ci.md) lists what runs where. sadr keeps its end-to-end
-tests in `check`: they take about two minutes, and as a required local check they would stop
-Renovate's pull requests from merging themselves.
+- GitHub runs `check`, the gate, once for each pull request; a merge to `main` runs nothing.
+  [CI](handbook/reference/ci.md) lists what runs where and what a pull request needs to merge.
+- Checks too heavy for that run on a developer's machine and post a status the ruleset requires
+  ([Add a check that runs on your machine](handbook/how-to/add-a-local-check.md)). sadr has none:
+  its end-to-end tests stay in `check`, as they take about two minutes and a required local check
+  would stop Renovate's pull requests from merging themselves.
+- Post a status only through `just post-status`, as the last line of the check's recipe: never by
+  hand, and never for a check that didn't run and pass.
 
 ## Git and GitHub
 
-- Changes reach `main` only through a pull request whose `check` passes; a ruleset enforces it.
-  One branch per change, kept to one commit. Branches needn't be up to date with `main`; use
-  "Update branch" when a PR should be re-tested against it first.
-- Merge only once the required checks pass (`gh pr checks --watch`), even where GitHub doesn't
-  enforce them; the pre-push hook refuses pushes to `main`.
-- PRs are squash-merged, so the PR title becomes the commit on `main`. Titles are Conventional
-  Commits, `type: description`, with the description in the imperative and starting lowercase.
-  `feat` releases a minor version, `fix` and `perf` a patch, and `!` after the type a major;
-  `refactor`, `docs`, `test`, `build`, `ci`, `chore` and `revert` don't release.
+- Work happens in [forge](https://github.com/scottfeltham/forge-skill) cycles, run with the forge
+  skill. `.forge/` and `docs/` are forge's.
+- One cycle is one branch, started from an up-to-date `main`, and one pull request. Commit the way
+  forge says: after each checkpoint, prefixed with the phase (`refine: …`, `generate: …`).
+  Branches needn't be up to date with `main`; use "Update branch" when a PR should be re-tested
+  against it first.
+- Changes reach `main` only through a pull request whose required checks pass; a ruleset enforces
+  it. Merge only once they pass (`gh pr checks --watch`); the pre-push hook refuses pushes to
+  `main`.
+- Pull requests land with a merge commit titled with the pull request's title, which says what
+  changed for someone using sadr. Fill in the pull request template with the gate's real output
+  under Verification.
+- Agents may merge a pull request once its required checks pass, and approve the release PR's
+  workflows, which GitHub holds, with `just approve-release`.
 - release-please owns `CHANGELOG.md` and the version, and Renovate owns dependency and tool
-  updates; don't edit those by hand. release-please's PRs need "Approve workflows to run" clicked
-  once before their `check` runs (see `.github/workflows/release.yml`).
+  updates; don't edit those by hand.
 - Labels: `feature`, `bug`, `docs`, `ci`, `dependencies`.
-- Wait for Murad before merging.
 
 ## Releases
 

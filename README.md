@@ -3,9 +3,9 @@
 Sets up the tooling around a project, then creates and configures its GitHub repo the same way
 every time: mise and just with a `just check` gate that also audits the workflows (actionlint,
 zizmor) and scans for secrets (gitleaks, in the gate and the commit hook), CI that runs the gate
-once per PR and lets heavier checks run on a developer's machine and report back, squash-only PRs
-behind a `main` ruleset, a Conventional Commit title check, release-please and monthly Renovate
-updates, an AGENTS.md with those rules for coding agents, and a handbook for the project's docs in
+once per PR and lets heavier checks run on a developer's machine and report back, one PR per
+[forge](https://github.com/scottfeltham/forge-skill) cycle landed with a merge commit behind a
+`main` ruleset, release-please and monthly Renovate updates, an AGENTS.md with those rules for coding agents, and a handbook for the project's docs in
 [Diátaxis](https://diataxis.fr)'s four kinds, which the gate keeps on its map and free of broken
 links. It never touches the project's code:
 create the project with its own tool first, then run `sadr init` in it. It sets up Rust projects
@@ -122,7 +122,9 @@ manager and Node in `mise.toml`.
 
 The repo is named after the directory unless `--name` gives another, is private unless `--public`
 is given, and goes under the account gh is logged in as unless `--owner` names another. It gets
-squash-only merges, the label set, and a `main` ruleset that requires a PR with a passing `check`.
+merge commits titled with the PR's title, the label set, and a `main` ruleset that requires a PR
+with a passing `check`. On a plan that can't enforce rulesets on a private repo, sadr warns and
+carries on; the pre-push hook still refuses pushes to `main`.
 sadr refuses a project that already has a git remote, or that has commits and uncommitted
 changes. `--no-github` stops before GitHub; `--no-setup --no-github` writes the files only.
 
