@@ -80,6 +80,33 @@ require-check name:
         --jq '"The main ruleset requires: " + ([.rules[] | select(.type == "required_status_checks")
         | .parameters.required_status_checks[].context] | join(", "))'
 
+# GitHub holds the workflows on a pull request the workflow's own token opened, as the release
+# PR is, until someone approves them. This approves each held run on the release PR's branch.
+# Approve the release PR's workflows
+approve-release:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    # Only the runs for the release PR's current head; held runs for commits it has since replaced
+    # stay held.
+    head=$(gh pr list --state open --json headRefName,headRefOid \
+        --jq '.[] | select(.headRefName == "release" or (.headRefName | startswith("release-please--")))
+        | .headRefOid' | head -n 1)
+    if [ -z "$head" ]; then
+        echo "No release PR is open"
+        exit 0
+    fi
+    runs=$(HEAD="$head" gh run list --status action_required --limit 100 \
+        --json databaseId,headSha,workflowName \
+        --jq '.[] | select(.headSha == env.HEAD) | "\(.databaseId) \(.workflowName)"')
+    if [ -z "$runs" ]; then
+        echo "Nothing on the release PR is waiting for approval"
+        exit 0
+    fi
+    while read -r id workflow; do
+        gh api --silent --method POST "repos/{owner}/{repo}/actions/runs/$id/approve"
+        echo "Approved $workflow ($id)"
+    done <<< "$runs"
+
 # Spelling, workflow mistakes and security problems, the git hooks, and secrets in any commit.
 # zizmor also runs its online audits when GH_TOKEN is set, as it is in CI.
 audit:

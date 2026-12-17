@@ -1,7 +1,6 @@
 <!--
-Title: the squash commit message on main, as a Conventional Commit with no scope: the type, then
-the behaviour change as someone using sadr would see it ("feat: add a dark mode"). The
-type sets the next version, so `feat` and `fix` are for changes someone using sadr notices.
+Title: the merge commit's title on main. Say what changed, as someone using sadr would see
+it ("add a dark mode"); the commits underneath keep forge's phase prefixes.
 -->
 
 ## What changes

@@ -2,41 +2,51 @@
 
 {% if description %}{{ description }}{% else %}TODO: what {{ name }} is and who it is for.{% endif %}
 
+These are the rules for everyone who works here, people and agents alike. The
+[handbook](handbook/README.md) has the rest: how things work, why, and how to get things done.
+
 ## Working here
 
-The tools are pinned in `mise.toml`: run `mise install`, then `just setup` once. `just check` is the
-gate, the same one CI runs (`just ci`): run it before calling a change done, and report what it
-printed. In a shell without mise activated, run `mise exec -- just check`.
+- The tools are pinned in `mise.toml`: run `mise install`, then `just setup` once. In a shell
+  without mise activated, put `mise exec --` in front of each command.
+- `just` on its own lists every recipe. `just format` rewrites files the way the formatter and the
+  linter want them; don't fix formatting by hand.
+- `just check` is the gate, the same one CI runs. Run it before calling a change done, and report
+  what it printed, not what you expect it to print.
 
 ## The handbook
 
-The docs, for people and agents alike, are in `handbook/`, in the four kinds of
-[Diátaxis](https://diataxis.fr): tutorials, how-to guides, reference and explanation. Its
-[map](handbook/README.md) says which kind a page is. A new page goes in its kind's folder and on the
-map; `just docs`, part of the gate, fails on a page that isn't, and on any broken link. This file
-keeps the rules short and points into the handbook for the rest.
+- Docs go in `handbook/`, in the four kinds of [Diátaxis](https://diataxis.fr): tutorials, how-to
+  guides, reference and explanation. Pick the kind first; a page that does two jobs is two pages.
+- A new page goes in its kind's folder and on the [map](handbook/README.md). `just docs`, part of
+  the gate, fails on a page that isn't, and on any broken link.
+- This file holds rules only. Anything longer belongs in a handbook page, linked from here.
 
 ## CI
 
-`check` runs the gate on GitHub for every pull request; a merge to `main` runs nothing. Checks too
-heavy for that run on a developer's machine and post a status the ruleset requires:
-[Add a check that runs on your machine](handbook/how-to/add-a-local-check.md). Post a status only
-with `just post-status`, as the last line of the check's recipe, never by hand or for a check that
-didn't pass. [CI](handbook/reference/ci.md) lists what runs where.
+- GitHub runs `check`, the gate, once for each pull request; a merge to `main` runs nothing.
+  [CI](handbook/reference/ci.md) lists what runs where and what a pull request needs to merge.
+- Checks too heavy for that run on a developer's machine and post a status the ruleset requires
+  ([Add a check that runs on your machine](handbook/how-to/add-a-local-check.md)). Run them after
+  your last push to a pull request: a status belongs to one commit.
+- Post a status only through `just post-status`, as the last line of the check's recipe: never by
+  hand, and never for a check that didn't run and pass.
 
 ## Git and GitHub
 
-- Changes reach `main` only through a pull request whose `check` passes; a ruleset enforces it.
-  One branch per change, kept to one commit.
-- Merge only once the required checks pass (`gh pr checks --watch`), even where GitHub doesn't
-  enforce them; the pre-push hook refuses pushes to `main`.
-- PRs are squash-merged, so the PR title becomes the commit on `main`. Titles are Conventional
-  Commits, `type: description`, with the description in the imperative and starting lowercase.
-  `feat` releases a minor version, `fix` and `perf` a patch, and `!` after the type a major;
-  `refactor`, `docs`, `test`, `build`, `ci`, `chore` and `revert` don't release.
+- Work happens in [forge](https://github.com/scottfeltham/forge-skill) cycles, run with the forge skill.
+  `.forge/` and `docs/` are forge's: its state, PRDs, task lists and each cycle's documents.
+- One cycle is one branch, started from an up-to-date `main`, and one pull request. Commit the way
+  forge says: after each checkpoint, prefixed with the phase (`refine: …`, `generate: …`).
+- Changes reach `main` only through a pull request whose required checks pass; a ruleset enforces
+  it. Merge only once they pass (`gh pr checks --watch`), even where GitHub doesn't enforce them;
+  the pre-push hook refuses pushes to `main`.
+- Pull requests land with a merge commit, so every phase commit stays in the history and the merge
+  commit's title is the pull request's. Title it with what changed, as someone using {{ name }}
+  sees it, and fill in the pull request template with the gate's real output under Verification.
+- Agents may merge a pull request once its required checks pass, and approve the release PR's
+  workflows, which GitHub holds, with `just approve-release`.
 - release-please owns `CHANGELOG.md` and the version, and Renovate owns dependency and tool
-  updates; don't edit those by hand. release-please's PRs need "Approve workflows to run" clicked
-  once before their `check` runs.
+  updates; don't edit those by hand.
 - Labels: `feature`, `bug`, `docs`, `ci`, `dependencies`.
-- Don't merge a PR unless the owner asks.
 - Never commit `.env` files, databases or backups; the pre-commit hook and gitleaks refuse secrets.

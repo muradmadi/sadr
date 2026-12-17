@@ -6,9 +6,9 @@ description: Set up a project's tooling and GitHub repo with the sadr CLI, after
 # sadr
 
 sadr adds the tooling around a project: mise and just with a `just check` gate, CI,
-release-please, Renovate, PR and issue templates, a pre-commit guard, AGENTS.md, a Diátaxis
-handbook in `handbook/` and Claude Code settings. Then it creates the GitHub repo with squash-only merges, the label set and a `main`
-ruleset. It never touches the project's code and never prompts; every choice is a flag. The project
+release-please, Renovate, PR and issue templates, git hooks, AGENTS.md, a Diátaxis handbook in
+`handbook/` and Claude Code settings, for work in forge cycles. Then it creates the GitHub repo
+with merge commits, the label set and a `main` ruleset. It never touches the project's code and never prompts; every choice is a flag. The project
 comes first, from its own tool. Your job is to collect the choices, create the project, show
 sadr's plan, get a yes, and run it.
 

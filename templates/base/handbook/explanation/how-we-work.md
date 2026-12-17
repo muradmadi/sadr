@@ -24,13 +24,24 @@ Nothing reaches `main` except through a pull request whose `check` passed; a rul
 enforces it, for the owner too. That keeps `main` in a state that passes its own gate, which is
 what lets a release be made from it at any time.
 
-## Squash merges and Conventional Commit titles
+## Cycles and merge commits
 
-Each pull request is squash-merged, so it becomes one commit on `main` whose message is the pull
-request's title. The titles are Conventional Commits (`feat: …`, `fix: …`), and release-please
-reads them to choose the next version and write the changelog: `feat` is a minor release, `fix`
-and `perf` a patch, and a `!` after the type a major one. So a title is written for whoever reads
-the changelog, saying what changed for them.
+Work happens in [forge](https://github.com/scottfeltham/forge-skill) cycles: a full cycle plans
+before it builds (Focus, Orchestrate), a HIL cycle starts from what "done" means (Refine), and both
+build test-first (Generate) and check the result against the criteria (Evaluate). forge commits
+after each step, so a cycle's commits read as the work's history.
+
+One cycle is one pull request, and it lands with a merge commit rather than a squash. Every phase
+commit stays on `main`, under a merge commit titled with the pull request's title, which says what
+changed for someone using the project. `git log --first-parent` reads as one line per change;
+the full log shows how each was made.
+
+## Agents merge too
+
+Agents work here as contributors do, and may merge a pull request once its required checks pass.
+The checks are the bar, not who presses the button. GitHub holds the workflows on the release
+pull request, which the workflow's own token opens, until someone approves them; an agent can do
+that with `just approve-release`.
 
 ## Docs in four kinds
 
