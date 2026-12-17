@@ -131,6 +131,10 @@ pub fn steps(repo: &Repo) -> Vec<Step> {
             "--message",
             &format!("chore: set up {} with sadr", repo.name),
         ]),
+        // `cargo new` and `git init` name the branch `master` unless git is told otherwise, and
+        // the pushed branch becomes the default. The workflows run on pushes to `main`, so push
+        // it as `main`.
+        Step::new(["git", "branch", "-M", "main"]),
     ];
 
     let mut create = vec![
@@ -298,5 +302,23 @@ mod tests {
             .unwrap();
         assert!(commit < create);
         assert!(lines.last().unwrap().contains("/rulesets"));
+    }
+
+    #[test]
+    fn pushes_main_whatever_the_branch_was_called() {
+        let lines = lines(&repo(false, ""));
+        let rename = lines
+            .iter()
+            .position(|l| l == "git branch -M main")
+            .unwrap();
+        let commit = lines
+            .iter()
+            .position(|l| l.starts_with("git commit"))
+            .unwrap();
+        let create = lines
+            .iter()
+            .position(|l| l.starts_with("gh repo create"))
+            .unwrap();
+        assert!(commit < rename && rename < create);
     }
 }
