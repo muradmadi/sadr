@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Refuses a push to main: changes reach it only through a pull request. The ruleset on GitHub
+# enforces that too, but not on a plan that can't enforce rulesets on a private repo, so this
+# holds the rule on every clone. Creating main on an empty remote, as sadr's first push does, is
+# allowed. It reads the refs git is about to push, one per line on stdin.
+# Installed by `just setup` (core.hooksPath).
+set -euo pipefail
+
+while read -r _local_ref _local_sha remote_ref remote_sha; do
+  # The remote's side is all zeros when the branch doesn't exist there yet.
+  if [[ "$remote_ref" == refs/heads/main && "$remote_sha" =~ [^0] ]]; then
+    echo "pre-push: main changes only through a pull request; push a branch and open one" >&2
+    exit 1
+  fi
+done
