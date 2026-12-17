@@ -16,6 +16,14 @@ The docs, for people and agents alike, are in `handbook/`, in the four kinds of
 map; `just docs`, part of the gate, fails on a page that isn't, and on any broken link. This file
 keeps the rules short and points into the handbook for the rest.
 
+## CI
+
+`check` runs the gate on GitHub for every pull request; a merge to `main` runs nothing. Checks too
+heavy for that run on a developer's machine and post a status the ruleset requires:
+[Add a check that runs on your machine](handbook/how-to/add-a-local-check.md). Post a status only
+with `just post-status`, as the last line of the check's recipe, never by hand or for a check that
+didn't pass. [CI](handbook/reference/ci.md) lists what runs where.
+
 ## Git and GitHub
 
 - Changes reach `main` only through a pull request whose `check` passes; a ruleset enforces it.

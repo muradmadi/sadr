@@ -32,7 +32,9 @@ const LABELS: &[(&str, &str, &str)] = &[
 /// Protects the default branch: changes arrive only as a squash-merged PR whose `check` job passed.
 /// Every language's CI must name its gate job `check`. The branch needn't be up to date with `main`:
 /// release-please opens a PR after every merge, so requiring that would leave every other PR behind
-/// each time. Personal repos can't use a merge queue, and CI on `main` catches what slips through.
+/// each time. Personal repos can't use a merge queue; the release PR's `check` runs on `main` as it
+/// is by then, so what slips through is caught before a release. `just require-check` adds the
+/// checks a project runs on a developer's machine.
 const RULESET: &str = r#"{
   "name": "main",
   "target": "branch",

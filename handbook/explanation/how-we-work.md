@@ -8,6 +8,16 @@ Why a change reaches `main` the way it does.
 in CI, and a failure in CI can be reproduced with one command. The tools are pinned in `mise.toml`,
 so everyone runs the same versions, and Renovate proposes newer ones once a month.
 
+## Light on GitHub, heavy on your machine
+
+GitHub's minutes are limited, so CI spends them only where they buy something. The gate runs once
+for each pull request, and a merge to `main` runs nothing: the pull request passed already. Checks
+too slow or heavy for that, such as a browser walk or mutation testing, run on a developer's machine
+and post a status that the ruleset requires, so a pull request still can't merge without them.
+
+The checks every change must pass stay on GitHub, because a status posted from a machine says only
+that someone ran the check; GitHub can't tell. Heavy checks are trusted that far, and no further.
+
 ## Pull requests only
 
 Nothing reaches `main` except through a pull request whose `check` passed; a ruleset on GitHub

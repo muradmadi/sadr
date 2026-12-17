@@ -27,11 +27,13 @@ missing from this list, and a broken link or `#anchor`.
 
 ## How-to
 
-None yet.
+- [Add a check that runs on your machine](how-to/add-a-local-check.md): a check too heavy for
+  GitHub, which pull requests still have to pass.
 
 ## Reference
 
-- [CI](reference/ci.md): what runs where, and what a pull request needs to merge.
+- [CI](reference/ci.md): what runs on GitHub and on your machine, and what a pull request needs to
+  merge.
 
 ## Explanation
 

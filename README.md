@@ -2,7 +2,8 @@
 
 Sets up the tooling around a project, then creates and configures its GitHub repo the same way
 every time: mise and just with a `just check` gate that also audits the workflows (actionlint,
-zizmor) and scans for secrets (gitleaks, in the gate and the commit hook), CI, squash-only PRs
+zizmor) and scans for secrets (gitleaks, in the gate and the commit hook), CI that runs the gate
+once per PR and lets heavier checks run on a developer's machine and report back, squash-only PRs
 behind a `main` ruleset, a Conventional Commit title check, release-please and monthly Renovate
 updates, an AGENTS.md with those rules for coding agents, and a handbook for the project's docs in
 [Diátaxis](https://diataxis.fr)'s four kinds, which the gate keeps on its map and free of broken

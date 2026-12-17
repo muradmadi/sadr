@@ -1,15 +1,15 @@
-# Every PR and every push to main runs the gate.
+# Every pull request runs the gate here. A merge to main runs nothing: the pull request was
+# checked, and the release PR is checked again before anything is released. cache.yml fills the
+# caches each pull request starts from. handbook/reference/ci.md has the whole picture.
 name: ci
 
 on:
   pull_request:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -17,6 +17,10 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      statuses: write # the release- checks' statuses
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -26,6 +30,43 @@ jobs:
       # Installs node, just and the audit tools pinned in mise.toml.
       # zizmor suggests `$/...`; `./...` is the form GitHub documents and actionlint knows.
       - uses: ./.github/actions/setup-mise # zizmor: ignore[self-repository]
+      # A check run on a developer's machine whose name starts with `release-` is required only on
+      # the release PR (handbook/how-to/add-a-local-check.md). Any other pull request passes it
+      # here; on the release PR it waits at pending until `just post-status` posts it. With no such
+      # check in the ruleset, this does nothing.
+      - name: Pass the release- checks
+        if: ${{ github.event_name == 'pull_request' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          REPO: ${{ github.repository }}
+        run: |
+          checks=$(gh api "repos/$REPO/rules/branches/$BASE_REF" --jq '.[]
+            | select(.type == "required_status_checks")
+            | .parameters.required_status_checks[].context
+            | select(startswith("release-"))')
+          for check in $checks; do
+            case "$HEAD_REF" in
+              release-please--*)
+                have=$(CHECK="$check" gh api "repos/$REPO/commits/$HEAD_SHA/statuses?per_page=100" \
+                  --jq '[.[] | select(.context == env.CHECK)] | length')
+                if [ "$have" != 0 ]; then
+                  echo "$check already has a status on $HEAD_SHA; leaving it"
+                  continue
+                fi
+                state=pending
+                description="run it, then just post-status $check"
+                ;;
+              *)
+                state=success
+                description="not the release PR"
+                ;;
+            esac
+            gh api --silent -X POST "repos/$REPO/statuses/$HEAD_SHA" \
+              -f state="$state" -f context="$check" -f description="$description"
+          done
       - run: just ci
         env:
           # zizmor's online audits check that pinned actions exist and have no known advisories.
