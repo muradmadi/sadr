@@ -715,6 +715,13 @@ fn a_new_bun_monorepo_passes_its_own_ci() {
                 "react-ts",
                 "--no-interactive",
             ],
+            // create-vite asks for TypeScript 7, and `astro check` needs 6, so the owner picks 6.
+            &[
+                "sed",
+                "-i",
+                r#"s/"typescript": "~7[^"]*"/"typescript": "~6.0"/"#,
+                "apps/web/package.json",
+            ],
             &[
                 "bun",
                 "create",
@@ -738,7 +745,7 @@ fn a_new_bun_monorepo_passes_its_own_ci() {
                 "--skip-houston",
                 "--yes",
             ],
-            // `bun init` asks for TypeScript 7, and `astro check` needs 6, so the owner picks 6.
+            // So does `bun init`.
             &[
                 "sh",
                 "-c",
@@ -768,6 +775,12 @@ fn a_new_bun_monorepo_passes_its_own_ci() {
             "react-ts",
             "--no-interactive",
         ][..],
+        &[
+            "sed",
+            "-i",
+            r#"s/"typescript": "~7[^"]*"/"typescript": "~6.0"/"#,
+            "apps/admin/package.json",
+        ],
         &["bun", "install"],
     ] {
         assert_ok_verbose(&with_tools("typescript-bun", &root, command));
@@ -855,13 +868,6 @@ fn a_new_typescript_7_monorepo_passes_its_own_ci() {
                 "react-ts",
                 "--no-interactive",
             ],
-            // create-vite asks for TypeScript 6; the owner moves the app to 7, as `bun init` asks.
-            &[
-                "sed",
-                "-i",
-                r#"s/"typescript": "~6[^"]*"/"typescript": "^7.0.2"/"#,
-                "apps/web/package.json",
-            ],
             &[
                 "bun",
                 "create",
@@ -901,6 +907,13 @@ fn a_new_npm_monorepo_passes_its_own_ci() {
                 "--template",
                 "react-ts",
                 "--no-interactive",
+            ],
+            // create-vite asks for TypeScript 7, and `astro check` needs 6, so the owner picks 6.
+            &[
+                "sed",
+                "-i",
+                r#"s/"typescript": "~7[^"]*"/"typescript": "~6.0"/"#,
+                "apps/web/package.json",
             ],
             &["npm", "install", "--prefix", "apps/web"],
             &[

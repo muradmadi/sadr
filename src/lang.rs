@@ -108,7 +108,6 @@ type DevDep = (&'static str, &'static str, &'static str);
 
 const PRETTIER: &str = ".prettierrc.json";
 const ESLINT: &str = "sadr.eslint.mjs";
-const OXLINT: &str = "sadr.oxlintrc.json";
 const JUSTFILE: &str = "sadr.just";
 
 /// The dev dependencies every TypeScript 6 gate runs.
@@ -121,11 +120,13 @@ const TS_DEV_DEPS: [DevDep; 6] = [
     ("typescript", "typescript@~6.0", JUSTFILE),
 ];
 
-/// The dev dependencies every TypeScript 7 gate runs. oxlint's React rules are built in.
+/// The dev dependencies every TypeScript 7 gate runs. oxlint's React rules are built in. The
+/// gate runs `oxlint --type-aware` whoever owns the lint config, so oxlint and its type-aware
+/// linter go with the justfile.
 const TS7_DEV_DEPS: [DevDep; 4] = [
     ("prettier", "prettier", PRETTIER),
-    ("oxlint", "oxlint", OXLINT),
-    ("oxlint-tsgolint", "oxlint-tsgolint", OXLINT),
+    ("oxlint", "oxlint", JUSTFILE),
+    ("oxlint-tsgolint", "oxlint-tsgolint", JUSTFILE),
     ("typescript", "typescript@^7", JUSTFILE),
 ];
 
@@ -1029,6 +1030,19 @@ mod tests {
             setup[0][3..],
             ["prettier", "oxlint", "oxlint-tsgolint", "typescript@^7"]
         );
+    }
+
+    #[test]
+    fn typescript_7_gets_the_type_aware_linter_with_a_lint_config_of_its_own() {
+        // As create-vite makes it: oxlint and an .oxlintrc.json of its own, so sadr writes no
+        // sadr.oxlintrc.json. The gate still runs `oxlint --type-aware`, which needs tsgolint.
+        let manifest = r#"{"name": "web", "dependencies": {"react": "^19"},
+            "devDependencies": {"oxlint": "^1", "typescript": "~7.0.2", "vite": "^8"}}"#;
+        let tmp = dir(&[("package.json", manifest), ("bun.lock", "")]);
+        let setup = detect(tmp.path(), "demo")
+            .unwrap()
+            .setup(tmp.path(), |file| file != "sadr.oxlintrc.json");
+        assert_eq!(setup[0][3..], ["prettier", "oxlint-tsgolint"]);
     }
 
     #[test]

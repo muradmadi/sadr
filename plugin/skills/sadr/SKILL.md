@@ -62,10 +62,9 @@ the project's own versions after.
 - **Monorepo:** make the directory, then each package in it with the command above, using
   `apps/<name>` or `packages/<name>` as `<dir>` and running from the monorepo's directory. With
   pnpm, `pnpm create hono@latest <dir> --template nodejs --install --pm pnpm` makes the server.
-  A workspace runs one TypeScript: `bun init` and create-hono's Node starter ask for 7,
-  create-vite for 6 and Astro needs 6. If the packages disagree, sadr refuses and names them;
-  with no Astro site, change create-vite's `"~6.0.3"` to `"^7.0.2"`, otherwise change the others'
-  to `"~6.0"`. sadr then assembles the root and
+  A workspace runs one TypeScript: `bun init`, create-hono's Node starter and create-vite ask
+  for 7, and Astro needs 6. If the packages disagree, sadr refuses and names them; with an Astro
+  site, change the others' `"typescript"` to `"~6.0"`. sadr then assembles the root and
   installs once there. create-hono's Node starter isn't Prettier-formatted, so run `just format`
   once after sadr if `just check` says so.
 
