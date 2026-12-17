@@ -1,0 +1,66 @@
+# Installs mise and the tools pinned in mise.toml, in place of jdx/mise-action.
+#
+# mise-action downloads mise, or at least its signed checksums, from GitHub's release files on
+# every run, and in November 2026 those answered 504 for most mise releases, failing CI at random.
+# This takes mise from its own CDN instead, checks it against the checksum pinned here, and caches
+# mise and the tools between runs, so a cached run downloads nothing from GitHub.
+#
+# Renovate can't update this file, as it can't work out the checksums. To update mise: set
+# MISE_VERSION to a release at least three days old (as Renovate waits for everything else), and
+# each checksum to its .tar.gz line in https://mise.jdx.dev/v<version>/SHASUMS256.txt.
+
+name: Set up mise
+description: mise from its CDN, checked against a pinned checksum, and the tools in mise.toml
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.local/share/mise
+        # A new mise version (this file) or new tool versions (mise.toml) start a fresh cache.
+        key: setup-mise-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mise.toml', '.github/actions/setup-mise/action.yml') }}
+        restore-keys: |
+          setup-mise-${{ runner.os }}-${{ runner.arch }}-
+
+    # zizmor flags any write to GITHUB_PATH; these are fixed paths, not anything a PR controls.
+    - name: Install mise
+      shell: bash
+      env:
+        MISE_HIDE_UPDATE_WARNING: 1
+        MISE_VERSION: 2026.10.24
+      run: | # zizmor: ignore[github-env]
+        set -euo pipefail
+        case "$RUNNER_OS-$RUNNER_ARCH" in
+          Linux-X64) platform=linux-x64 sha256=9a6c9c55f5c6372d0af70a9979fe6d742aea3793267a929e1738022143c466cc ;;
+          Linux-ARM64) platform=linux-arm64 sha256=8c8f5d7f748bf3aef431dc50f0ad776270f36025c788aa21c74e2fabdbbd6d3e ;;
+          macOS-X64) platform=macos-x64 sha256=83a36355bf6ee7c1660300e12dd94464de5c672dab1b8cc33ec4d19356e7ddac ;;
+          macOS-ARM64) platform=macos-arm64 sha256=aa2fc59242db108f97ea9fb2d2e2cb42ff1467fcafe3c91e48d51c841ba67a65 ;;
+          *) echo "::error::No pinned mise for $RUNNER_OS-$RUNNER_ARCH"; exit 1 ;;
+        esac
+        bin="$HOME/.local/share/mise/bin"
+        mkdir -p "$bin"
+        if [ ! -x "$bin/mise" ] || ! "$bin/mise" --version | grep -q "^$MISE_VERSION "; then
+          archive="$RUNNER_TEMP/mise.tar.gz"
+          curl -fsSL --retry 5 --retry-all-errors -o "$archive" \
+            "https://mise.jdx.dev/v$MISE_VERSION/mise-v$MISE_VERSION-$platform.tar.gz"
+          # shasum, not sha256sum, as macOS has only the former.
+          echo "$sha256  $archive" | shasum -a 256 --check --strict
+          tar -xzf "$archive" -C "$RUNNER_TEMP"
+          install -m 0755 "$RUNNER_TEMP/mise/bin/mise" "$bin/mise"
+        fi
+        echo "$bin" >> "$GITHUB_PATH"
+        echo "$HOME/.local/share/mise/shims" >> "$GITHUB_PATH"
+
+    - name: Install the tools in mise.toml
+      shell: bash
+      env:
+        # mise reads tool releases through GitHub's API; the token keeps it under the rate limit.
+        GITHUB_TOKEN: ${{ github.token }}
+        MISE_YES: 1
+        MISE_HIDE_UPDATE_WARNING: 1
+      run: |
+        set -euo pipefail
+        mise trust mise.toml
+        mise install
+        mise ls --current

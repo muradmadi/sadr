@@ -28,6 +28,6 @@ test:
 audit:
     typos --hidden --exclude .git
     actionlint
-    zizmor --no-progress .github/workflows
+    zizmor --no-progress .github
     shellcheck .githooks/pre-commit
     gitleaks git --redact --no-banner
