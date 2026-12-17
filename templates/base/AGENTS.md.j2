@@ -8,6 +8,14 @@ The tools are pinned in `mise.toml`: run `mise install`, then `just setup` once.
 gate, the same one CI runs (`just ci`): run it before calling a change done, and report what it
 printed. In a shell without mise activated, run `mise exec -- just check`.
 
+## The handbook
+
+The docs, for people and agents alike, are in `handbook/`, in the four kinds of
+[Diátaxis](https://diataxis.fr): tutorials, how-to guides, reference and explanation. Its
+[map](handbook/README.md) says which kind a page is. A new page goes in its kind's folder and on the
+map; `just docs`, part of the gate, fails on a page that isn't, and on any broken link. This file
+keeps the rules short and points into the handbook for the rest.
+
 ## Git and GitHub
 
 - Changes reach `main` only through a pull request whose `check` passes; a ruleset enforces it.

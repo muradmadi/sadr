@@ -121,6 +121,7 @@ fn init(args: InitArgs) -> Result<()> {
     let notes: Vec<String> = claude_md_note(&root)
         .into_iter()
         .chain(scaffold::config_notes(&root, &vars))
+        .chain(scaffold::handbook_notes(&plan))
         .collect();
 
     if args.dry_run {
